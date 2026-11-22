@@ -18,7 +18,7 @@
   var PUBLICO = CFG.modo === 'publico';
 
   // ── textos ──
-  var NAV_SESSAO = 'A sessão de login, para você continuar conectado — termina quando você sai ou em até 8 horas.';
+  var NAV_SESSAO = 'A sessão de login, para você continuar conectado — termina quando você sai ou em até 2 horas.';
   var NAV_TEMA = 'O tema claro ou escuro que você escolheu.';
   var NAV_CIENCIA = 'O registro de que você já viu este aviso.';
   var CONTA = 'Sua conta: nome, e-mail e senha (guardada cifrada, ninguém consegue ler).';
@@ -29,7 +29,7 @@
   var DIREITOS = [
     'A Clicheart é a responsável por estes dados.',
     'Você pode pedir para ver, corrigir ou apagar o que não precisar ser guardado (LGPD, art. 18).',
-    'Para isso, fale com o administrador do sistema ou com a gestão da Clicheart — o canal próprio da LGPD está sendo definido.',
+    'Para isso, escreva para financeiro@clicheart.com.br — é o canal da Clicheart para pedidos sobre dados pessoais (LGPD).',
     'Não usamos cookies de estatística nem de propaganda.',
   ];
   var SITES = {
@@ -92,7 +92,7 @@
   var PUBLICO_CARTOES = [
     ['O que acontece com o que você digita', ['O CNPJ vai direto do seu navegador para a BrasilAPI (ou para a CNPJ.ws, se ela não responder), que devolvem os dados públicos da Receita Federal — inclusive nomes de sócios, que são públicos por lei.', 'Nada disso é guardado pela Clicheart.']],
     ['Cookies', ['Esta página não usa cookies nem guarda nada no seu navegador.', 'A Cloudflare protege o site contra ataques e pode registrar o endereço de acesso (IP) por pouco tempo, para segurança.']],
-    ['Quem cuida e seus direitos', ['A Clicheart mantém esta consulta gratuita.', 'Você pode pedir para ver, corrigir ou apagar dados seus (LGPD, art. 18) falando com a Clicheart — o canal próprio da LGPD está sendo definido.']],
+    ['Quem cuida e seus direitos', ['A Clicheart mantém esta consulta gratuita.', 'Você pode pedir para ver, corrigir ou apagar dados seus (LGPD, art. 18) escrevendo para financeiro@clicheart.com.br.']],
   ];
 
   function cartoesDoSite() {
