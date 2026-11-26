@@ -84,7 +84,10 @@ async function loadGithub(){
       upPct: seen.length ? Math.round(seen.filter((x) => x < 2).length / seen.length * 1000) / 10 : null, upLabel: 'última semana',
       spark: hist.slice(-HIST_N), sparkLabel: `últimas ${Math.min(HIST_N, hist.length) || HIST_N} horas`, sparkStep: 60 };
   });
-  return { items: [...targets.softwares.map(conv('software')), ...targets.fornecedores.map(conv('fornecedor')), ...pbi],
+  // Domínios (validade no registro, conferida pelo GitHub 1x/dia — lib/dominios.mjs, 26/11/2026)
+  const dom = Object.entries(status?.items || {}).filter(([, v]) => v.kind === 'dominio').map(([id, v]) => ({ id, name: v.name, kind: 'dominio',
+    status: v.status || 'none', detail: v.detail || '', vence: v.vence || null, dias: v.dias ?? null, afeta: v.afeta || '', renovar: v.renovar || '', since: v.since, deps: [] }));
+  return { items: [...targets.softwares.map(conv('software')), ...targets.fornecedores.map(conv('fornecedor')), ...pbi, ...dom],
     updatedAt: status?.updatedAt, incidents: inc, closed: status?.closed || [], cfBeat: status?.vigias?.cloudflare?.updatedAt || null,
     ghRun: status ? { at: status.updatedAt, ok: true, url: status.runUrl } : null,
     projetos: projetos?.projetos || [], fases: projetos?.fases || [], testadoresIssue: projetos?.testadoresIssue || null,
@@ -180,15 +183,17 @@ function render(){
   const order = { down: 0, warn: 1, unknown: 2, none: 3, up: 4 };
   const sorted = (kind) => items.filter((i) => i.kind === kind).sort((a, b) => order[a.status] - order[b.status] || a.name.localeCompare(b.name, 'pt-BR'));
   const sw = sorted('software'), fn = sorted('fornecedor'), pb = sorted('powerbi');
-  const sistemas = items.filter((i) => i.kind !== 'powerbi');
+  const dm = items.filter((i) => i.kind === 'dominio').sort((a, b) => (a.dias ?? 1e9) - (b.dias ?? 1e9) || a.name.localeCompare(b.name, 'pt-BR'));
+  const dmDown = dm.filter((i) => i.status === 'down');
+  const sistemas = items.filter((i) => i.kind !== 'powerbi' && i.kind !== 'dominio');
   const down = sistemas.filter((i) => i.status === 'down'), warn = sistemas.filter((i) => i.status === 'warn');
   const pbDown = pb.filter((i) => i.status === 'down');
   const count = (l, s) => l.filter((i) => i.status === s).length;
 
-  document.title = down.length ? `(${down.length}) FORA — Monitor | Clicheart` : pbDown.length ? `(${pbDown.length}) Power BI — Monitor | Clicheart` : 'Monitor de Sistemas | Clicheart';
+  document.title = down.length ? `(${down.length}) FORA — Monitor | Clicheart` : pbDown.length ? `(${pbDown.length}) Power BI — Monitor | Clicheart` : dmDown.length ? `(${dmDown.length}) Domínio — Monitor | Clicheart` : 'Monitor de Sistemas | Clicheart';
   document.querySelectorAll('.v-tab').forEach((b) => {
     b.classList.toggle('on', b.dataset.view === view);
-    const n = b.dataset.view === 'softwares' ? count(sw, 'down') : b.dataset.view === 'fornecedores' ? count(fn, 'down') : b.dataset.view === 'powerbi' ? pbDown.length : b.dataset.view === 'incidentes' ? data.incidents.length : 0;
+    const n = b.dataset.view === 'softwares' ? count(sw, 'down') : b.dataset.view === 'fornecedores' ? count(fn, 'down') : b.dataset.view === 'powerbi' ? pbDown.length : b.dataset.view === 'dominios' ? dmDown.length : b.dataset.view === 'incidentes' ? data.incidents.length : 0;
     const base = b.textContent.replace(/\d+$/, '').trim();
     b.innerHTML = esc(base) + (n ? `<span class="cnt">${n}</span>` : '');
   });
@@ -207,7 +212,19 @@ function render(){
     <div class="kc"><div class="kbar b-ok"></div><div class="klbl">Confirmação e e-mail</div><div class="kval sm">GitHub</div><div class="kfoot">${gr ? `última ${ago(gr.at)}${safeUrl(gr.url) ? ` · <a href="${esc(gr.url)}" target="_blank" rel="noopener noreferrer">ver</a>` : ''}` : 'aguardando'}</div></div>
   </div>`;
   const alert = (down.length ? `<div class="alert">${ICON.alert}<div><b>${down.length === 1 ? '1 item fora do ar' : down.length + ' itens fora do ar'}</b><div>${down.map((d) => esc(d.name)).join(' · ')}</div></div></div>` : '')
-    + (pbDown.length ? `<div class="alert">${ICON.alert}<div><b>Power BI: ${pbDown.length === 1 ? '1 modelo não atualizou' : pbDown.length + ' modelos não atualizaram'}</b><div>${pbDown.map((d) => esc(d.name)).join(' · ')}</div></div></div>` : '');
+    + (pbDown.length ? `<div class="alert">${ICON.alert}<div><b>Power BI: ${pbDown.length === 1 ? '1 modelo não atualizou' : pbDown.length + ' modelos não atualizaram'}</b><div>${pbDown.map((d) => esc(d.name)).join(' · ')}</div></div></div>` : '')
+    + (dmDown.length ? `<div class="alert">${ICON.alert}<div><b>${dmDown.length === 1 ? '1 domínio para renovar' : dmDown.length + ' domínios para renovar'}</b><div>${dmDown.map((d) => `${esc(d.name)} (${esc(d.detail.split(' · ')[0])})`).join(' · ')}</div></div></div>` : '');
+  const dataBR = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) : '—');
+  const rotDom = { up: 'Em dia', warn: 'Atenção', down: 'Renovar', unknown: 'Sem visão', none: 'Sem dados' };
+  const secDom = `<div class="sec-h"><h3>Domínios</h3><small>${count(dm, 'up')} de ${dm.length} em dia · consultado no registro uma vez por dia</small></div>
+    <div class="panel"><div class="scroll"><table><thead><tr><th>Domínio</th><th>Vence em</th><th>Faltam</th><th>Situação</th><th>Se vencer, para</th><th>Onde renovar</th></tr></thead><tbody>${dm.map((d) =>
+      `<tr><td><b>${esc(d.name)}</b></td><td>${dataBR(d.vence)}</td><td>${d.dias == null ? '—' : d.dias < 0 ? 'venceu' : `${d.dias} dia${d.dias === 1 ? '' : 's'}`}</td><td><span class="tag ${TAGC[d.status]}">${ICON[d.status] || ICON.none}${rotDom[d.status]}</span></td><td class="muted" style="white-space:normal;min-width:10rem">${esc(d.afeta || '')}</td><td class="muted" style="white-space:normal;min-width:10rem">${esc(d.renovar || '')}${d.status === 'unknown' || /não consigo consultar/.test(d.detail) ? `<div>${esc(d.detail)}</div>` : ''}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="panel" style="margin-top:.7rem"><div class="it-what" style="font-size:.78rem;line-height:1.6">
+      <b>Como funciona:</b> uma vez por dia o monitor consulta a data de vencimento no registro de cada domínio
+      (registro.br para os .br; o registro do .me para o axonapp.me). Com <b>60 dias ou menos</b> fica em atenção aqui;
+      com <b>30 dias ou menos</b> sai e-mail, com lembrete por semana e, na última semana, por dia, até renovar.
+      Quando a data muda (renovou), chega um e-mail confirmando. Domínio .br vencido sai do ar: site e e-mail param.
+    </div></div>`;
   const notaPbi = `<div class="panel" style="margin-top:.7rem"><div class="it-what" style="font-size:.78rem;line-height:1.6">
       <b>Como o monitor confere o Power BI:</b> ele aprende sozinho os horários agendados de cada modelo (últimas 2 semanas)
       e avisa quando um horário passa 1h30 sem a atualização rodar. Ele vê <b>se rodou</b>, pelo registro de atividades da
@@ -253,6 +270,7 @@ function render(){
   let body = '';
   const secPb = pb.length ? sec('Power BI', `${count(pb, 'up')} de ${pb.length} em dia`, pb) : '';
   if (view === 'geral') body = kpis + alert + sec('Softwares', `${count(sw, 'up')} de ${sw.length} no ar`, sw) + secPb + sec('Fornecedores', `${count(fn, 'up')} de ${fn.length} operacionais`, fn);
+  else if (view === 'dominios') body = dm.length ? secDom : '<div class="empty">Aguardando a primeira consulta dos domínios.</div>';
   else if (view === 'powerbi') body = (pb.length ? secPb : '<div class="empty">Aguardando a primeira conferência do Power BI.</div>') + notaPbi;
   else if (view === 'softwares') body = alert + sec('Softwares', `${count(sw, 'up')} de ${sw.length} no ar`, sw);
   else if (view === 'fornecedores') body = sec('Fornecedores', `${count(fn, 'up')} de ${fn.length} operacionais`, fn);
