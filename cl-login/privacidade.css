@@ -9,7 +9,7 @@
 }
 .clp-barra-dentro { max-width: 1280px; margin: 0 auto; padding: 14px 24px; display: flex; gap: 20px; align-items: center; }
 .clp-barra-txt { flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; }
-.clp-barra-tit { font-size: 14px; font-weight: 700; color: #1A40A0; letter-spacing: .02em; }
+.clp-barra-tit { font-size: 14px; font-weight: 700; color: #124773; letter-spacing: .02em; }
 .clp-barra-p { font-size: 13.5px; line-height: 1.5; color: #334155; }
 
 .clp-acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; flex: 0 0 auto; }
@@ -18,7 +18,7 @@
   border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; min-height: 38px;
 }
 .clp-bt:focus-visible { outline: 3px solid #93C5FD; outline-offset: 2px; }
-.clp-pri { background: #1A40A0; border-color: #1A40A0; color: #FFFFFF; min-width: 120px; }
+.clp-pri { background: #124773; border-color: #124773; color: #FFFFFF; min-width: 120px; }
 .clp-pri:hover { background: #163a91; }
 .clp-sec:hover { background: #F1F5F9; }
 
@@ -40,7 +40,7 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-content: start;
 }
 .clp-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px 18px; }
-.clp-sub { margin: 0 0 10px; font-size: 12.5px; font-weight: 700; color: #1A40A0; text-transform: uppercase; letter-spacing: .05em; }
+.clp-sub { margin: 0 0 10px; font-size: 12.5px; font-weight: 700; color: #124773; text-transform: uppercase; letter-spacing: .05em; }
 .clp-lista { margin: 0; padding: 0 0 0 18px; display: grid; gap: 8px; }
 .clp-lista li { font-size: 14px; line-height: 1.5; color: #334155; }
 .clp-rodape-janela { padding: 14px 28px 18px; background: #FFFFFF; border-top: 1px solid #E2E8F0; }

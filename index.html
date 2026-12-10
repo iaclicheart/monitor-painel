@@ -7,10 +7,10 @@
 <meta name="referrer" content="no-referrer"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'"/>
 <title>Monitor de Sistemas | Clicheart</title>
-<link rel="icon" href="./favicon.png" type="image/png">
-<link rel="stylesheet" href="./cl-login/login.css"><!-- login padrão Clicheart + fontes da marca (Outfit inclusive) no próprio site -->
+<link rel="icon" href="./favicon.png?v=m26" type="image/png">
+<link rel="stylesheet" href="./cl-login/login.css?v=m26"><!-- login padrão Clicheart + fontes da marca (Outfit inclusive) no próprio site -->
 <script src="./anti-moldura.js?v=1"></script>
-<link rel="stylesheet" href="cl-login/privacidade.css?v=2">
+<link rel="stylesheet" href="cl-login/privacidade.css?v=m26">
 <script src="cl-login/privacidade.js?v=3" data-sistema="monitor"></script>   <!-- aviso de privacidade e cookies (LGPD) -->
 <script src="./tema-cedo.js?v=1"></script>
 <style>
@@ -18,19 +18,22 @@
 :root,[data-theme="light"]{
   --bg:#F7F8FC;--s1:rgba(255,255,255,.85);--s2:rgba(240,242,248,.9);
   --b:rgba(15,23,42,.1);--bh:rgba(15,23,42,.18);
-  --t:#0F172A;--m:#475569;--acc:#1A5CA4;--acc2:#DD1A22;
+  --t:#0F172A;--m:#475569;--acc:#124773;--acc2:#316EA5;
   --grn:#16a34a;--red:#dc2626;
   --glass-bg:rgba(255,255,255,.03);
-  --brand-blue:#1A5CA4;--brand-red:#DD1A22;
+  --brand-blue:#124773;--brand-red:#316EA5;
   --idle:rgba(15,23,42,.08);
 }
 [data-theme="dark"]{
   --bg:#020617;--s1:rgba(15,23,42,.55);--s2:rgba(30,41,59,.6);
   --b:rgba(255,255,255,.08);--bh:rgba(255,255,255,.15);
-  --t:#F8FAFC;--m:#94a3b8;--acc:#1A5CA4;--acc2:#DD1A22;
+  --t:#F8FAFC;--m:#94a3b8;--acc:#316EA5;--acc2:#5B93C7;   /* marca nova: no escuro, os azuis mais claros */
+  --brand-blue:#316EA5;--brand-red:#5B93C7;
   --grn:#10b981;--red:#f87171;
   --idle:rgba(255,255,255,.08);
 }
+/* marca nova (07/12/2026): no tema escuro o logo usa a versão do manual para fundo escuro (letras brancas) */
+html[data-theme="dark"] img[src*="logo.png"]:not(.cl-logo){content:url("./logo-escuro.png?v=m26")}
 html,body{height:100%;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--t);overflow:hidden}
 button{font-family:'Outfit',sans-serif;cursor:pointer}
 input{font-family:'Outfit',sans-serif}
@@ -40,9 +43,9 @@ a{color:inherit}
 /* BLOBS */
 .bg-mesh{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--bg)}
 .blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.35;animation:fl 20s infinite ease-in-out alternate}
-.b1{top:-10%;left:-10%;width:50vw;height:50vw;background:#1A5CA4}
-.b2{bottom:-20%;right:-10%;width:60vw;height:60vw;background:#DD1A22;animation-delay:-5s}
-.b3{top:40%;left:40%;width:40vw;height:40vw;background:#1A5CA4;animation-delay:-10s}
+.b1{top:-10%;left:-10%;width:50vw;height:50vw;background:#124773}
+.b2{bottom:-20%;right:-10%;width:60vw;height:60vw;background:#316EA5;animation-delay:-5s}
+.b3{top:40%;left:40%;width:40vw;height:40vw;background:#124773;animation-delay:-10s}
 @keyframes fl{0%{transform:translate(0,0) scale(1)}100%{transform:translate(6%,12%) scale(1.15)}}
 .bg-mesh.login-mode .blob{opacity:0!important;transition:opacity .4s}
 /* fundo liso, igual ao estoque (13/10/2026, pedido do dono: todos os sites com o layout do estoque) */
@@ -72,10 +75,10 @@ header{height:60px;flex-shrink:0;display:flex;align-items:center;justify-content
   background:rgba(11,15,25,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--b)}
 .h-left{display:flex;align-items:center;gap:.85rem;min-width:0}
 .h-logo{font-size:1.15rem;font-weight:800;letter-spacing:-.5px}
-.h-logo span{background:linear-gradient(135deg,#1A5CA4,#DD1A22);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.h-logo span{background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .h-date{font-size:.72rem;color:var(--m);background:rgba(255,255,255,.05);border:1px solid var(--b);padding:.2rem .65rem;border-radius:20px;white-space:nowrap}
 .h-right{display:flex;align-items:center;gap:.4rem}
-.user-chip{display:flex;align-items:center;gap:.45rem;background:rgba(26,92,164,.1);border:1px solid rgba(26,92,164,.25);
+.user-chip{display:flex;align-items:center;gap:.45rem;background:rgba(18,71,115,.1);border:1px solid rgba(18,71,115,.25);
   padding:.28rem .75rem .28rem .4rem;border-radius:20px;font-size:.82rem;font-weight:600;color:#93c5fd;margin-right:.3rem;white-space:nowrap}
 .chip-av{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;color:#fff}
 .chip-av svg{width:12px;height:12px}
@@ -88,7 +91,7 @@ header{height:60px;flex-shrink:0;display:flex;align-items:center;justify-content
 .view-tabs{display:flex;gap:.35rem;padding:.5rem 1.25rem;background:rgba(11,15,25,.7);border-bottom:1px solid var(--b);flex-shrink:0;overflow-x:auto}
 [data-theme="light"] .view-tabs{background:rgba(247,248,252,.8)}
 .v-tab{background:transparent;border:1px solid var(--b);border-radius:8px;color:var(--m);font-size:.8rem;font-weight:700;padding:.34rem .95rem;transition:all .2s;white-space:nowrap}
-.v-tab.on{background:rgba(26,92,164,.15);border-color:rgba(26,92,164,.4);color:#93c5fd}
+.v-tab.on{background:rgba(18,71,115,.15);border-color:rgba(18,71,115,.4);color:#93c5fd}
 .v-tab:hover:not(.on){background:rgba(255,255,255,.05)}
 .v-tab .cnt{margin-left:.35rem;font-size:.68rem;padding:.02rem .42rem;border-radius:20px;background:rgba(239,68,68,.18);color:#f87171}
 
@@ -189,7 +192,7 @@ td.muted{color:var(--m)}
 [data-theme="light"] .blob{opacity:.12}
 [data-theme="light"] header{background:rgba(247,248,252,.92)}
 [data-theme="light"] .h-btn{background:rgba(15,23,42,.04)}
-[data-theme="light"] .user-chip,[data-theme="light"] .v-tab.on{color:#1A5CA4}
+[data-theme="light"] .user-chip,[data-theme="light"] .v-tab.on{color:#124773}
 [data-theme="light"] .v-tab.on{color:#1d4ed8;background:rgba(37,99,235,.1);border-color:rgba(37,99,235,.35)}
 [data-theme="light"] .h-date{background:rgba(15,23,42,.04)}
 [data-theme="light"] .h-btn:hover{background:rgba(15,23,42,.07)}
@@ -224,8 +227,8 @@ td.muted{color:var(--m)}
 
 <!-- LOGIN (só no site: pede a chave de leitura do GitHub) -->
 <div id="loginScreen" class="cl-login" style="display:none">
-  <img class="cl-arte" src="./cl-login/reticula.svg?v=4" alt="" aria-hidden="true">
-  <img class="cl-logo" src="./logo.png" alt="Clicheart">
+  <img class="cl-arte" src="./cl-login/fundo-login.webp?v=m26" alt="" aria-hidden="true">
+  <img class="cl-logo" src="./logo.png?v=m26" alt="Clicheart">
   <main class="cl-tela">
     <section class="cl-cartao" id="loginCard">
       <div class="cl-sistema">Monitor</div>
@@ -262,7 +265,7 @@ td.muted{color:var(--m)}
 <div id="appScreen" style="display:none">
   <header>
     <div class="h-left">
-      <img src="./logo.png" alt="Clicheart" style="height:30px;object-fit:contain;margin-right:.3rem">
+      <img src="./logo.png?v=m26" alt="Clicheart" style="height:30px;object-fit:contain;margin-right:.3rem">
       <div class="h-logo">Moni<span>tor</span></div>
       <span class="h-date" id="hDate"></span>
     </div>
